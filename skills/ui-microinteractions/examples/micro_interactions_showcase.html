@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>20 High-Craft UI Transitions</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --placeholder: #94a3b8;
+      --primary: #4f46e5;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #1e293b;
+      --link: #2563eb;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #6366f1;
+      --chart-2: #0ea5e9;
+      --chart-3: #10b981;
+      --chart-4: #f59e0b;
+      --chart-5: #ec4899;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b0f19;
+        --content: #111827;
+        --card: #161e2e;
+        --card-border: #263147;
+        --border: #334155;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --placeholder: #64748b;
+        --primary: #6366f1;
+        --primary-foreground: #ffffff;
+        --secondary: #1e293b;
+        --secondary-foreground: #e2e8f0;
+        --link: #60a5fa;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --error: #f87171;
+        --chart-1: #818cf8;
+        --chart-2: #38bdf8;
+        --chart-3: #34d399;
+        --chart-4: #fbbf24;
+        --chart-5: #f472b6;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+    }
+
+    /* Hide scrollbars on horizontal filter strip */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Spring & easing helpers */
+    .spring-fast {
+      transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .expo-out {
+      transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Card hover lift */
+    .showcase-card {
+      transition: border-color 220ms ease, box-shadow 220ms ease, transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .showcase-card:hover {
+      border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
+    }
+
+    /* 01: 3D Tilt */
+    .tilt-scene {
+      perspective: 900px;
+    }
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 320ms ease;
+      will-change: transform;
+    }
+    .tilt-card.is-tilting {
+      transition: transform 70ms linear, box-shadow 220ms ease;
+    }
+    .tilt-pop {
+      transform: translateZ(24px);
+    }
+    .tilt-pop-sm {
+      transform: translateZ(14px);
+    }
+    .tilt-glare {
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 260ms ease;
+      background: radial-gradient(
+        circle 120px at var(--gx, 50%) var(--gy, 50%),
+        color-mix(in srgb, var(--foreground) 18%, transparent),
+        transparent 70%
+      );
+    }
+    .tilt-card.is-tilting .tilt-glare {
+      opacity: 1;
+    }
+
+    /* 02: Number Pop-In */
+    .digit-window {
+      display: inline-block;
+      height: 1.25em;
+      line-height: 1.25em;
+      overflow: hidden;
+      position: relative;
+      vertical-align: top;
+      min-width: 0.62em;
+      text-align: center;
+    }
+    .digit-reel {
+      display: flex;
+      flex-direction: column;
+      transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 320ms ease;
+      will-change: transform, filter;
+    }
+    .digit-reel.is-moving {
+      filter: blur(1.4px);
+    }
+    .digit-reel span {
+      height: 1.25em;
+      line-height: 1.25em;
+      display: block;
+    }
+    @keyframes numPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .num-pop-anim {
+      animation: numPop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 03: Text State Swaps */
+    .swap-pill {
+      transition: width 360ms cubic-bezier(0.16, 1, 0.3, 1),
+                  background-color 260ms ease,
+                  color 260ms ease,
+                  border-color 260ms ease,
+                  transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .swap-pill:active {
+      transform: scale(0.95);
+    }
+    .swap-text-enter {
+      animation: swapIn 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes swapIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+        filter: blur(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+      }
+    }
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+    .spin-icon {
+      animation: spinSlow 0.8s linear infinite;
+    }
+
+    /* 05: Gooey Plus Reveal */
+    .gooey-blobs {
+      filter: url(#gooey-filter);
+    }
+    .goo-sat {
+      transition: transform 480ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 260ms ease;
+      transform: translate(0, 0) scale(0.5);
+    }
+    .gooey-open .goo-sat-1 {
+      transform: translate(-58px, -28px) scale(1);
+      transition-delay: 0ms;
+    }
+    .gooey-open .goo-sat-2 {
+      transform: translate(0px, -60px) scale(1);
+      transition-delay: 45ms;
+    }
+    .gooey-open .goo-sat-3 {
+      transform: translate(58px, -28px) scale(1);
+      transition-delay: 90ms;
+    }
+    .goo-icon-btn {
+      transition: transform 480ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 240ms ease;
+      transform: translate(0, 0) scale(0.35);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .gooey-open .goo-icon-btn {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .gooey-open .goo-icon-1 {
+      transform: translate(-58px, -28px) scale(1);
+      transition-delay: 30ms;
+    }
+    .gooey-open .goo-icon-2 {
+      transform: translate(0px, -60px) scale(1);
+      transition-delay: 75ms;
+    }
+    .gooey-open .goo-icon-3 {
+      transform: translate(58px, -28px) scale(1);
+      transition-delay: 120ms;
+    }
+    .goo-plus-icon {
+      transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .gooey-open .goo-plus-icon {
+      transform: rotate(135deg);
+    }
+
+    /* 06: Icon Swap */
+    .icon-swap-slot {
+      position: relative;
+      width: 20px;
+      height: 20px;
+    }
+    .icon-swap-slot svg {
+      position: absolute;
+      inset: 0;
+      transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                  opacity 220ms ease,
+                  filter 240ms ease;
+    }
+    .icon-swap-slot .icon-a {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+      filter: blur(0px);
+    }
+    .icon-swap-slot .icon-b {
+      opacity: 0;
+      transform: scale(0.45) rotate(-55deg);
+      filter: blur(4px);
+    }
+    .is-swapped .icon-swap-slot .icon-a {
+      opacity: 0;
+      transform: scale(0.45) rotate(55deg);
+      filter: blur(4px);
+    }
+    .is-swapped .icon-swap-slot .icon-b {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+      filter: blur(0px);
+    }
+
+    /* 07: Success Check */
+    .success-circle {
+      transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 240ms ease;
+    }
+    .success-check-path {
+      stroke-dasharray: 28;
+      stroke-dashoffset: 28;
+      transition: stroke-dashoffset 400ms cubic-bezier(0.16, 1, 0.3, 1) 120ms;
+    }
+    .is-success .success-check-path {
+      stroke-dashoffset: 0;
+    }
+    @keyframes circlePop {
+      0% { transform: scale(0.6); }
+      55% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    @keyframes ringExpand {
+      0% { transform: scale(0.85); opacity: 0.75; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+    .is-success .success-circle {
+      animation: circlePop 480ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .is-success .success-ring {
+      animation: ringExpand 650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 08: Avatar Group Hover */
+    .avatar-stack {
+      display: flex;
+      align-items: center;
+    }
+    .avatar-item {
+      position: relative;
+      margin-left: -12px;
+      transition: margin 340ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                  transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                  z-index 0s;
+    }
+    .avatar-item:first-child {
+      margin-left: 0;
+    }
+    .avatar-stack:hover .avatar-item {
+      margin-left: -3px;
+    }
+    .avatar-stack:hover .avatar-item:first-child {
+      margin-left: 0;
+    }
+    .avatar-item:hover {
+      transform: translateY(-9px) scale(1.14);
+      z-index: 20;
+    }
+    .avatar-tooltip {
+      opacity: 0;
+      transform: translate(-50%, 6px) scale(0.86);
+      transition: opacity 200ms ease, transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+    }
+    .avatar-item:hover .avatar-tooltip {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    /* 09: Card Stack Hover */
+    .stack-card {
+      position: absolute;
+      inset: 0;
+      transition: transform 440ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                  opacity 320ms ease,
+                  box-shadow 300ms ease;
+      transform-origin: center bottom;
+      cursor: pointer;
+    }
+    .card-stack-wrap[data-pos="0"] {
+      z-index: 30;
+      transform: translateY(0) rotate(0deg) scale(1);
+    }
+    .card-stack-wrap[data-pos="1"] {
+      z-index: 20;
+      transform: translateY(-10px) rotate(-4deg) scale(0.95);
+    }
+    .card-stack-wrap[data-pos="2"] {
+      z-index: 10;
+      transform: translateY(-19px) rotate(4deg) scale(0.9);
+    }
+    .stack-arena:hover .card-stack-wrap[data-pos="0"] {
+      transform: translateY(6px) translateX(0) rotate(0deg) scale(1.02);
+    }
+    .stack-arena:hover .card-stack-wrap[data-pos="1"] {
+      transform: translateY(-6px) translateX(-46px) rotate(-11deg) scale(0.96);
+    }
+    .stack-arena:hover .card-stack-wrap[data-pos="2"] {
+      transform: translateY(-6px) translateX(46px) rotate(11deg) scale(0.96);
+    }
+
+    /* 10: Error State Shake */
+    @keyframes errorShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-8px); }
+      30% { transform: translateX(7px); }
+      45% { transform: translateX(-6px); }
+      60% { transform: translateX(4px); }
+      75% { transform: translateX(-2px); }
+    }
+    .shake-now {
+      animation: errorShake 460ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+    .error-msg-reveal {
+      transition: opacity 260ms ease, transform 300ms cubic-bezier(0.16, 1, 0.3, 1), filter 260ms ease;
+    }
+
+    /* 11: Input Clear with Dissolve */
+    @keyframes dissolveChar {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0px);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-14px) scale(0.86) rotate(var(--rot, 6deg));
+        filter: blur(6px);
+      }
+    }
+    .dissolve-char {
+      display: inline-block;
+      white-space: pre;
+      animation: dissolveChar 420ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    /* 12: Skeleton Loader & Reveal */
+    @keyframes skelShimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .skel-bar {
+      position: relative;
+      overflow: hidden;
+      background-color: color-mix(in srgb, var(--foreground) 10%, var(--card));
+    }
+    .skel-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        color-mix(in srgb, var(--foreground) 14%, transparent) 50%,
+        transparent 100%
+      );
+      animation: skelShimmer 1.15s ease-in-out infinite;
+    }
+    .skel-real-item {
+      transition: opacity 380ms ease, transform 420ms cubic-bezier(0.16, 1, 0.3, 1), filter 380ms ease;
+    }
+
+    /* 13: Text Reveal */
+    .reveal-mask {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      padding-bottom: 0.08em;
+      margin-bottom: -0.08em;
+    }
+    .reveal-word {
+      display: inline-block;
+      transform: translateY(115%);
+      opacity: 0;
+      filter: blur(6px);
+      transition: transform 620ms cubic-bezier(0.16, 1, 0.3, 1),
+                  opacity 460ms ease,
+                  filter 520ms ease;
+    }
+    .reveal-active .reveal-word {
+      transform: translateY(0%);
+      opacity: 1;
+      filter: blur(0px);
+    }
+
+    /* 14: Shimmer Text */
+    @keyframes shimmerSweep {
+      0% { background-position: 200% center; }
+      100% { background-position: -200% center; }
+    }
+    .shimmer-text {
+      background-image: linear-gradient(
+        110deg,
+        var(--muted-foreground) 0%,
+        var(--muted-foreground) 38%,
+        var(--foreground) 50%,
+        var(--muted-foreground) 62%,
+        var(--muted-foreground) 100%
+      );
+      background-size: 240% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmerSweep 3.2s linear infinite;
+      transition: filter 250ms ease;
+    }
+    .shimmer-stage:hover .shimmer-text {
+      animation-duration: 1.55s;
+      filter: brightness(1.18);
+    }
+
+    /* 16: Dropdown Menu Morph */
+    .morph-box {
+      transition: width 360ms cubic-bezier(0.16, 1, 0.3, 1),
+                  height 360ms cubic-bezier(0.16, 1, 0.3, 1),
+                  border-radius 320ms cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 280ms ease,
+                  border-color 240ms ease;
+      overflow: hidden;
+    }
+    .morph-item {
+      opacity: 0;
+      transform: translateY(6px);
+      filter: blur(3px);
+      transition: opacity 220ms ease, transform 280ms cubic-bezier(0.16, 1, 0.3, 1), filter 220ms ease, background-color 140ms ease;
+    }
+    .morph-open .morph-item {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0px);
+    }
+
+    /* 17: Toast Open / Close */
+    .toast-card {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      transition: transform 380ms cubic-bezier(0.16, 1, 0.3, 1),
+                  opacity 280ms ease,
+                  filter 280ms ease;
+      transform-origin: center bottom;
+    }
+
+    /* 18: Like Button */
+    @keyframes heartSpring {
+      0% { transform: scale(1); }
+      25% { transform: scale(0.76); }
+      58% { transform: scale(1.28); }
+      82% { transform: scale(0.96); }
+      100% { transform: scale(1); }
+    }
+    .heart-bounce {
+      animation: heartSpring 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes burstRing {
+      0% { transform: scale(0.5); opacity: 0.9; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    @keyframes particleOut {
+      0% { transform: translate(-50%, -50%) rotate(var(--ang)) translateY(0) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -50%) rotate(var(--ang)) translateY(-28px) scale(0); opacity: 0; }
+    }
+    .like-ring-anim {
+      animation: burstRing 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .like-dot-anim {
+      animation: particleOut 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 19: Learn More Hover */
+    .learn-btn {
+      transition: background-color 240ms ease, border-color 240ms ease, padding 280ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .learn-arrow-a, .learn-arrow-b {
+      transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 240ms ease;
+    }
+    .learn-arrow-b {
+      transform: translateX(-18px);
+      opacity: 0;
+    }
+    .learn-btn:hover .learn-arrow-a {
+      transform: translateX(18px);
+      opacity: 0;
+    }
+    .learn-btn:hover .learn-arrow-b {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    .learn-btn:hover .learn-label {
+      transform: translateX(-2px);
+    }
+    .learn-label {
+      transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* 20: Checkbox Check */
+    .cb-box {
+      transition: background-color 220ms ease, border-color 220ms ease, transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .cb-row.is-checked .cb-box {
+      animation: heartSpring 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .cb-check {
+      stroke-dasharray: 20;
+      stroke-dashoffset: 20;
+      transition: stroke-dashoffset 280ms cubic-bezier(0.16, 1, 0.3, 1) 70ms;
+    }
+    .cb-row.is-checked .cb-check {
+      stroke-dashoffset: 0;
+    }
+    .cb-strike {
+      position: relative;
+      display: inline-block;
+    }
+    .cb-strike::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 52%;
+      height: 1.5px;
+      width: 100%;
+      background-color: var(--muted-foreground);
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 340ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .cb-row.is-checked .cb-strike::after {
+      transform: scaleX(1);
+    }
+    .cb-row.is-checked .cb-strike {
+      color: var(--muted-foreground);
+    }
+    .cb-spark {
+      opacity: 0;
+    }
+    .cb-row.is-checked .cb-spark {
+      animation: particleOut 440ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-w-0 antialiased">
+  <!-- Shared SVG gooey metaball filter for Demo 05 -->
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
+    <defs>
+      <filter id="gooey-filter">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur" />
+        <feColorMatrix in="blur" mode="matrix"
+          values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="goo" />
+        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+    <!-- Header -->
+    <header class="flex flex-col gap-4 border-b border-[var(--border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div class="space-y-1.5 min-w-0">
+        <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-0.5 font-medium text-[var(--foreground)]">
+            Reel #51469
+          </span>
+          <span>@leohartman.ai · 20 High-Craft UI Transitions</span>
+        </div>
+        <h1 class="text-xl font-semibold tracking-tight text-[var(--foreground)] sm:text-2xl">
+          Interactive Micro-Interactions Lab
+        </h1>
+        <p class="max-w-2xl text-xs leading-relaxed text-[var(--muted-foreground)] sm:text-sm">
+          Every transition from the reel, wired up live with spring physics, blur crossfades, and SVG/canvas craft. Interact with any stage or copy its prompt snippet straight into your next build.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="copy-all-btn" type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)] active:scale-95">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          <span>Copy All Prompts</span>
+        </button>
+        <button id="replay-all-btn" type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 py-2 text-xs font-medium text-[var(--primary-foreground)] transition hover:opacity-90 active:scale-95">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>Replay All</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Category filter bar -->
+    <nav class="mt-4 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" aria-label="Filter transitions">
+      <button type="button" data-filter="all" class="filter-pill shrink-0 rounded-full border border-[var(--primary)] bg-[var(--primary)] px-3 py-1.5 text-xs font-medium text-[var(--primary-foreground)] transition">
+        All (20)
+      </button>
+      <button type="button" data-filter="hover" class="filter-pill shrink-0 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] transition hover:text-[var(--foreground)]">
+        Hover (4)
+      </button>
+      <button type="button" data-filter="click" class="filter-pill shrink-0 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] transition hover:text-[var(--foreground)]">
+        Click (15)
+      </button>
+      <button type="button" data-filter="loading" class="filter-pill shrink-0 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] transition hover:text-[var(--foreground)]">
+        Loading &amp; Shimmer (3)
+      </button>
+      <button type="button" data-filter="feedback" class="filter-pill shrink-0 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] transition hover:text-[var(--foreground)]">
+        Feedback (8)
+      </button>
+    </nav>
+
+    <!-- Grid of 20 cards -->
+    <main id="grid" class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+
+      <!-- 01 · 3D Tilt -->
+      <article class="showcase-card flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4" data-cats="hover">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">01</span>
+            <h2 class="truncate text-sm font-semibold text-[var(--foreground)]">3D Tilt</h2>
+          </div>
+          <span class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--secondary-foreground)]">Hover</span>
+        </div>
+        <div class="tilt-scene relative flex min-h-[168px] flex-1 items-center justify-center rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-4">
+          <div id="demo-tilt-card" class="tilt-card relative h-28 w-48 cursor-pointer overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 shadow-md">
+            <div class="tilt-glare absolute inset-0 rounded-xl"></div>
+            <div class="relative flex h-full flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="tilt-pop inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                </span>
+                <span class="tilt-pop-sm font-mono text-xs text-[var(--muted-foreground)]">PRO</span>
+              </div>
+              <div class="tilt-pop">
+                <div class="text-xs font-semibold text-[var(--foreground)]">Studio Pass</div>
+                <div class="text-xs text-[var(--muted-foreground)]">Move cursor over card</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <p class="truncate text-xs text-[var(--muted-foreground)]">Perspective tilt, Z-depth badge &amp; specular glare</p>
+          <button type="button" class="copy-prompt-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)]" data-id="1">
+            <span>Copy prompt</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 02 · Number Pop-In -->
+      <article class="showcase-card flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4" data-cats="click">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">02</span>
+            <h2 class="truncate text-sm font-semibold text-[var(--foreground)]">Number Pop-In</h2>
+          </div>
+          <span class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--secondary-foreground)]">Click</span>
+        </div>
+        <div class="relative flex min-h-[168px] flex-1 flex-col items-center justify-center gap-3 rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-4">
+          <div id="demo-number-wrap" class="flex items-baseline font-mono text-3xl font-semibold tracking-tight text-[var(--foreground)] tabular-nums">
+            <span class="mr-0.5 text-xl text-[var(--muted-foreground)]">$</span>
+            <span id="demo-number-digits" class="inline-flex"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="demo-number-inc" type="button" class="rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-medium text-[var(--primary-foreground)] transition hover:opacity-90 active:scale-95">+$148</button>
+            <button id="demo-number-rand" type="button" class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)] active:scale-95">Randomize</button>
+          </div>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <p class="truncate text-xs text-[var(--muted-foreground)]">Rolling digit reels with spring overshoot &amp; blur</p>
+          <button type="button" class="copy-prompt-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)]" data-id="2">
+            <span>Copy prompt</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 03 · Text State Swaps -->
+      <article class="showcase-card flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4" data-cats="click feedback">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">03</span>
+            <h2 class="truncate text-sm font-semibold text-[var(--foreground)]">Text State Swaps</h2>
+          </div>
+          <span class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--secondary-foreground)]">Click</span>
+        </div>
+        <div class="relative flex min-h-[168px] flex-1 flex-col items-center justify-center gap-3 rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-4">
+          <button id="demo-swap-btn" type="button"
+            class="swap-pill relative inline-flex h-10 items-center justify-center overflow-hidden rounded-full border border-transparent bg-[var(--primary)] px-4 text-xs font-medium text-[var(--primary-foreground)] shadow-sm">
+            <span id="demo-swap-inner" class="inline-flex items-center gap-2 whitespace-nowrap"></span>
+          </button>
+          <span class="text-xs text-[var(--muted-foreground)]">Click to cycle Deploy → Deploying → Deployed</span>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <p class="truncate text-xs text-[var(--muted-foreground)]">Animated pill width &amp; blurred vertical swap</p>
+          <button type="button" class="copy-prompt-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)]" data-id="3">
+            <span>Copy prompt</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 04 · Confetti Burst -->
+      <article class="showcase-card flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4" data-cats="click feedback">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">04</span>
+            <h2 class="truncate text-sm font-semibold text-[var(--foreground)]">Confetti Burst</h2>
+          </div>
+          <span class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--secondary-foreground)]">Click</span>
+        </div>
+        <div id="demo-confetti-stage" class="relative flex min-h-[168px] flex-1 items-center justify-center overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-4">
+          <canvas id="demo-confetti-canvas" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>
+          <button id="demo-confetti-btn" type="button"
+            class="relative z-10 inline-flex items-center gap-2 rounded-full bg-[var(--primary)] px-4 py-2 text-xs font-medium text-[var(--primary-foreground)] shadow-sm transition hover:opacity-90 active:scale-90">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5.8 11.3 2 22l10.7-3.79" />
+              <path d="M4 3h.01M22 8h.01M15 2h.01M22 20h.01M22 2l-2.24.75a2.9 2.9 0 0 0-1.96 3.12v0c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10" />
+            </svg>
+            <span>Celebrate</span>
+          </button>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <p class="truncate text-xs text-[var(--muted-foreground)]">Theme-synced canvas burst with gravity &amp; spin</p>
+          <button type="button" class="copy-prompt-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)]" data-id="4">
+            <span>Copy prompt</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 05 · Gooey Plus Reveal -->
+      <article class="showcase-card flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4" data-cats="click">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">05</span>
+            <h2 class="truncate text-sm font-semibold text-[var(--foreground)]">Gooey Plus Reveal</h2>
+          </div>
+          <span class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--secondary-foreground)]">Click</span>
+        </div>
+        <div class="relative flex min-h-[168px] flex-1 items-center justify-center rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-4">
+          <div id="demo-gooey" class="relative flex h-28 w-44 items-end justify-center pb-2">
+            <!-- Filtered metaball background layer -->
+            <div class="gooey-blobs pointer-events-none absolute inset-x-0 bottom-2 flex items-center justify-center">
+              <div class="goo-sat goo-sat-1 absolute h-10 w-10 rounded-full bg-[var(--primary)]"></div>
+              <div class="goo-sat goo-sat-2 absolute h-10 w-10 rounded-full bg-[var(--primary)]"></div>
+              <div class="goo-sat goo-sat-3 absolute h-10 w-10 rounded-full bg-[var(--primary)]"></div>
+              <div class="relative h-11 w-11 rounded-full bg-[var(--primary)]"></div>
+            </div>
+            <!-- Crisp unblurred icon overlay layer -->
+            <div class="relative flex items-center justify-center">
+              <button type="button" aria-label="Note" class="goo-icon-btn goo-icon-1 absolute flex h-10 w-10 items-center justify-center rounded-full text-[var(--primary-foreground)]">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+              <button type="button" aria-label="Image" class="goo-icon-btn goo-icon-2 absolute flex h-10 w-10 items-center justify-center rounded-full text-[var(--primary-foreground)]">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+              </button>
+              <button type="button" aria-label="Voice" class="goo-icon-btn goo-icon-3 absolute flex h-10 w-10 items-center justify-center rounded-full text-[var(--primary-foreground)]">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              </button>
+              <button id="demo-gooey-toggle" type="button" aria-label="Toggle actions"
+                class="relative z-10 flex h-11 w-11 items-center justify-center rounded-full text-[var(--primary-foreground)] active:scale-95">
+                <svg class="goo-plus-icon h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <p class="truncate text-xs text-[var(--muted-foreground)]">SVG metaball blur-contrast bridge + crisp icons</p>
+          <button type="button" class="copy-prompt-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)]" data-id="5">
+            <span>Copy prompt</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 06 · Icon Swap -->
+      <article class="showcase-card flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4" data-cats="click">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">06</span>
+            <h2 class="truncate text-sm font-semibold text-[var(--foreground)]">Icon Swap</h2>
+          </div>
+          <span class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--secondary-foreground)]">Click</span>
+        </div>
+        <div class="relative flex min-h-[168px] flex-1 flex-col items-center justify-center gap-3 rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-4">
+          <div class="flex items-center gap-4">
+            <button id="demo-icon-copy" type="button"
+              class="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-sm transition hover:bg-[var(--secondary)] active:scale-90"
+              aria-label="Toggle copy icon">
+              <span class="icon-swap-slot">
+                <svg class="icon-a h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-b h-5 w-5 text-[var(--success)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              </span>
+            </button>
+            <button id="demo-icon-theme" type="button"
+              class="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-sm transition hover:bg-[var(--secondary)] active:scale-90"
+              aria-label="Toggle sun and moon icon">
+              <span class="icon-swap-slot">
+                <svg class="icon-a h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                <svg class="icon-b h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              </span>
+            </button>
+          </div>
+          <span class="text-xs text-[var(--muted-foreground)]">Rotate + scale + blur crossfade</span>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <p class="truncate text-xs text-[var(--muted-foreground)]">Outgoing icon blurs out as next springs in</p>
+          <button type="button" class="copy-prompt-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)]" data-id="6">
+            <span>Copy prompt</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 07 · Success Check -->
+      <article class="showcase-card flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4" data-cats="click feedback">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">07</span>
+            <h2 class="truncate text-sm font-semibold text-[var(--foreground)]">Success Check</h2>
+          </div>
+          <span class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--secondary-foreground)]">Click</span>
+        </div>
+        <div class="relative flex min-h-[168px] flex-1 flex-col items-center justify-center gap-3 rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-4">
+          <div id="demo-success-wrap" class="relative flex h-16 w-16 items-center justify-center">
+            <span class="success-ring pointer-events-none absolute inset-0 rounded-full border-2 border-[var(--success)] opacity-0"></span>
+            <div class="success-circle flex h-14 w-14 items-center justify-center rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--success)] shadow-sm">
+              <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path class="success-check-path" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+          </div>
+          <button id="demo-success-btn" type="button" class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)] active:scale-95">
+            Trigger Check
+          </button>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <p class="truncate text-xs text-[var(--muted-foreground)]">Spring circle, ripple ring &amp; SVG stroke draw</p>
+          <button type="button" class="copy-prompt-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)]" data-id="7">
+            <span>Copy prompt</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 08 · Avatar Group Hover -->
+      <article class="showcase-card flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4" data-cats="hover">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">08</span>
+            <h2 class="truncate text-sm font-semibold text-[var(--foreground)]">Avatar Group Hover</h2>
+          </div>
+          <span class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--secondary-foreground)]">Hover</span>
+        </div>
+        <div class="relative flex min-h-[168px] flex-1 flex-col items-center justify-center gap-4 rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-4">
+          <div class="avatar-stack pt-5">
+            <div class="avatar-item flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--card)] bg-[var(--chart-1)] text-xs font-semibold text-[var(--primary-foreground)] shadow-sm">
+              AL
+              <span class="avatar-tooltip absolute -top-9 left-1/2 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-medium text-[var(--foreground)] shadow-md">Aria Lin</span>
+            </div>
+            <div class="avatar-item flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--card)] bg-[var(--chart-2)] text-xs font-semibold text-[var(--primary-foreground)] shadow-sm">
+              MK
+              <span class="avatar-tooltip absolute -top-9 left-1/2 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-medium text-[var(--foreground)] shadow-md">Milo Kim</span>
+            </div>
+            <div class="avatar-item flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--card)] bg-[var(--chart-3)] text-xs font-semibold text-[var(--primary-foreground)] shadow-sm">
+              SR
+              <span class="avatar-tooltip absolute -top-9 left-1/2 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-medium text-[var(--foreground)] shadow-md">Sora Rao</span>
+            </div>
+            <div class="avatar-item flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--card)] bg-[var(--chart-4)] text-xs font-semibold text-[var(--primary-foreground)] shadow-sm">
+              JD
+              <span class="avatar-tooltip absolute -top-9 left-1/2 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-medium text-[var(--foreground)] shadow-md">Jude Diaz</span>
+            </div>
+            <div class="avatar-item flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--card)] bg-[var(--chart-5)] text-xs font-semibold text-[var(--primary-foreground)] shadow-sm">
+              NP
+              <span class="avatar-tooltip absolute -top-9 left-1/2 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-medium text-[var(--foreground)] shadow-md">Nora Park</span>
+            </div>
+          </div>
+          <span class="text-xs text-[var(--muted-foreground)]">Hover stack to fan, hover avatar to inspect</span>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <p class="truncate text-xs text-[var(--muted-foreground)]">Fan expansion, lift scale &amp; spring tooltip</p>
+          <button type="button" class="copy-prompt-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)]" data-id="8">
+            <span>Copy prompt</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 09 · Card Stack Hover -->
+      <article class="showcase-card flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4" data-cats="hover click">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">09</span>
+            <h2 class="truncate text-sm font-semibold text-[var(--foreground)]">Card Stack Hover</h2>
+          </div>
+          <span class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--secondary-foreground)]">Hover</span>
+        </div>
+        <div class="relative flex min-h-[168px] flex-1 flex-col items-center justify-center gap-3 rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-4">
+          <div id="demo-stack" class="stack-arena relative mt-3 h-24 w-40 cursor-pointer">
+            <div class="stack-card card-stack-wrap flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 shadow-md" data-pos="0">
+              <span class="inline-block h-2 w-8 rounded-full bg-[var(--chart-1)]"></span>
+              <div>
+                <div class="text-xs font-semibold text-[var(--foreground)]">Design Spec</div>
+                <div class="text-xs text-[var(--muted-foreground)]">Click to cycle</div>
+              </div>
+            </div>
+            <div class="stack-card card-stack-wrap flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 shadow-md" data-pos="1">
+              <span class="inline-block h-2 w-8 rounded-full bg-[var(--chart-2)]"></span>
+              <div>
+                <div class="text-xs font-semibold text-[var(--foreground)]">Motion Tokens</div>
+                <div class="text-xs text-[var(--muted-foreground)]">Spring presets</div>
+              </div>
+            </div>
+            <div class="stack-card card-stack-wrap flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 shadow-md" data-pos="2">
+              <span class="inline-block h-2 w-8 rounded-full bg-[var(--chart-3)]"></span>
+              <div>
+                <div class="text-xs font-semibold text-[var(--foreground)]">QA Checklist</div>
+                <div class="text-xs text-[var(--muted-foreground)]">60fps verified</div>
+              </div>
+            </div>
+          </div>
+          <span class="text-xs text-[var(--muted-foreground)]">Hover to fan arc, click to cycle deck</span>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <p class="truncate text-xs text-[var(--muted-foreground)]">Layered arc fan &amp; spring deck cycling</p>
+          <button type="button" class="copy-prompt-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)]" data-id="9">
+            <span>Copy prompt</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 10 · Error State Shake -->
+      <article class="showcase-card flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4" data-cats="click feedback">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">10</span>
+            <h2 class="truncate text-sm font-semibold text-[var(--foreground)]">Error State Shake</h2>
+          </div>
+          <span class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--secondary-foreground)]">Click</span>
+        </div>
+        <div class="relative flex min-h-[168px] flex-1 flex-col items-center justify-center rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-4">
+          <div class="w-full max-w-[240px]">
+            <div id="demo-error-row" class="flex items-center gap-2">
+              <input id="demo-error-input" type="text" value="invalid@" aria-label="Email input"
+                class="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs text-[var(--foreground)] outline-none transition-colors duration-200" />
+              <button id="demo-error-btn" type="button"
+                class="shrink-0 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-medium text-[var(--primary-foreground)] transition hover:opacity-90 active:scale-95">
+                Verify
+              </button>
+            </div>
+            <p id="demo-error-msg" class="error-msg-reveal mt-2 flex items-center gap-1 text-xs text-[var(--error)] opacity-0 -translate-y-1 blur-[3px]">
+              <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+              <span>Enter a valid email address</span>
+            </p>
+          </div>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <p class="truncate text-xs text-[var(--muted-foreground)]">Damped shake, error flash &amp; blurred helper</p>
+          <button type="button" class="copy-prompt-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)]" data-id="10">
+            <span>Copy prompt</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 11 · Input Clear with Dissolve -->
+      <article class="showcase-card flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4" data-cats="click feedback">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">11</span>
+            <h2 class="truncate text-sm font-semibold text-[var(--foreground)]">Input Clear with Dissolve</h2>
+          </div>
+          <span class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--secondary-foreground)]">Click</span>
+        </div>
+        <div class="relative flex min-h-[168px] flex-1 flex-col items-center justify-center gap-2.5 rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-4">
+          <div class="relative w-full max-w-[240px]">
+            <input id="demo-dissolve-input" type="text" value="High-craft motion UI" placeholder="Search presets…"
+              class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] py-2 pl-3 pr-9 text-xs text-[var(--foreground)] outline-none placeholder:text-[var(--placeholder)]" />
+            <div id="demo-dissolve-overlay" class="pointer-events-none absolute inset-y-0 left-3 right-9 flex items-center overflow-visible text-xs text-[var(--foreground)]"></div>
+            <button id="demo-dissolve-clear" type="button" aria-label="Clear input"
+              class="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] transition hover:opacity-80 active:scale-90">
+              <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <button id="demo-dissolve-refill" type="button" class="text-xs font-medium text-[var(--link)] hover:underline">
+            Refill text
+          </button>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <p class="truncate text-xs text-[var(--muted-foreground)]">Staggered per-character drift &amp; blur dissolve</p>
+          <button type="button" class="copy-prompt-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)]" data-id="11">
+            <span>Copy prompt</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 12 · Skeleton Loader & Reveal -->
+      <article class="showcase-card flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4" data-cats="click loading">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">12</span>
+            <h2 class="truncate text-sm font-semibold text-[var(--foreground)]">Skeleton Loader &amp; Reveal</h2>
+          </div>
+          <span class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--secondary-foreground)]">Loading</span>
+        </div>
+        <div class="relative flex min-h-[168px] flex-1 flex-col items-center justify-center gap-3 rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-4">
+          <div class="relative w-full max-w-[240px] rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 shadow-sm">
+            <!-- Skeleton layer -->
+            <div id="demo-skel-layer" class="flex items-center gap-3 transition-opacity duration-300">
+              <div class="skel-bar h-10 w-10 shrink-0 rounded-full"></div>
+              <div class="flex-1 space-y-2">
+                <div class="skel-bar h-3 w-3/4 rounded-full"></div>
+                <div class="skel-bar h-2.5 w-1/2 rounded-full"></div>
+              </div>
+              <div class="skel-bar h-6 w-12 shrink-0 rounded-full"></div>
+            </div>
+            <!-- Real content layer -->
+            <div id="demo-skel-real" class="pointer-events-none absolute inset-0 flex items-center gap-3 p-3.5 opacity-0">
+              <div class="skel-real-item flex h-10 w-10 shrink-0 translate-y-2 items-center justify-center rounded-full bg-[var(--chart-2)] text-xs font-semibold text-[var(--primary-foreground)] blur-[4px]">LH</div>
+              <div class="skel-real-item min-w-0 flex-1 translate-y-2 blur-[4px]" style="transition-delay:60ms">
+                <div class="truncate text-xs font-semibold text-[var(--foreground)]">Leo Hartman</div>
+                <div class="truncate text-xs text-[var(--muted-foreground)]">Motion Designer</div>
+              </div>
+              <span class="skel-real-item shrink-0 translate-y-2 rounded-full bg-[var(--secondary)] px-2.5 py-1 text-xs font-medium text-[var(--secondary-foreground)] blur-[4px]" style="transition-delay:120ms">Follow</span>
+            </div>
+          </div>
+          <button id="demo-skel-btn" type="button" class="text-xs font-medium text-[var(--link)] hover:underline">
+            Replay Load
+          </button>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <p class="truncate text-xs text-[var(--muted-foreground)]">Diagonal shimmer into staggered blur reveal</p>
+          <button type="button" class="copy-prompt-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)]" data-id="12">
+            <span>Copy prompt</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 13 · Text Reveal -->
+      <article class="showcase-card flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4" data-cats="click">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">13</span>
+            <h2 class="truncate text-sm font-semibold text-[var(--foreground)]">Text Reveal</h2>
+          </div>
+          <span class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--secondary-foreground)]">Click</span>
+        </div>
+        <div class="relative flex min-h-[168px] flex-1 flex-col items-center justify-center gap-3 rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-4 text-center">
+          <p id="demo-reveal-text" class="reveal-active max-w-[230px] text-lg font-semibold leading-snug tracking-tight text-[var(--foreground)]"></p>
+          <button id="demo-reveal-btn" type="button" class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)] active:scale-95">
+            Replay Reveal
+          </button>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <p class="truncate text-xs text-[var(--muted-foreground)]">Masked per-word slide with blur dissipation</p>
+          <button type="button" class="copy-prompt-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)]" data-id="13">
+            <span>Copy prompt</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 14 · Shimmer Text -->
+      <article class="showcase-card flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4" data-cats="loading">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">14</span>
+            <h2 class="truncate text-sm font-semibold text-[var(--foreground)]">Shimmer Text</h2>
+          </div>
+          <span class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--secondary-foreground)]">Auto</span>
+        </div>
+        <div class="shimmer-stage relative flex min-h-[168px] flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-4 text-center">
+          <div class="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--card)] px-3.5 py-2 shadow-sm">
+            <span class="h-2 w-2 animate-pulse rounded-full bg-[var(--primary)]"></span>
+            <span class="shimmer-text text-sm font-medium">Thinking through edge cases…</span>
+          </div>
+          <span class="text-xs text-[var(--muted-foreground)]">Hover to accelerate sweep</span>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <p class="truncate text-xs text-[var(--muted-foreground)]">Clipped gradient light sweep across copy</p>
+          <button type="button" class="copy-prompt-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)]" data-id="14">
+            <span>Copy prompt</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 15 · Organic Shimmer -->
+      <article class="showcase-card flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4" data-cats="loading">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">15</span>
+            <h2 class="truncate text-sm font-semibold text-[var(--foreground)]">Organic Shimmer</h2>
+          </div>
+          <span class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--secondary-foreground)]">Auto</span>
+        </div>
+        <div class="relative flex min-h-[168px] flex-1 items-center justify-center rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-4">
+          <button id="demo-organic-wrap" type="button" aria-label="Pulse organic shimmer"
+            class="relative h-28 w-full max-w-[260px] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)] text-center shadow-sm">
+            <canvas id="demo-organic-canvas" class="absolute inset-0 h-full w-full"></canvas>
+            <div class="relative z-10 flex h-full flex-col items-center justify-center gap-1 backdrop-blur-[2px]">
+              <span class="text-xs font-semibold text-[var(--foreground)]">Generating preview</span>
+              <span class="text-xs text-[var(--muted-foreground)]">Click surface to ripple</span>
+            </div>
+          </button>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <p class="truncate text-xs text-[var(--muted-foreground)]">Living multi-orb mesh light synced to theme</p>
+          <button type="button" class="copy-prompt-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)]" data-id="15">
+            <span>Copy prompt</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 16 · Dropdown Menu Morph -->
+      <article class="showcase-card flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4" data-cats="click">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">16</span>
+            <h2 class="truncate text-sm font-semibold text-[var(--foreground)]">Dropdown Menu Morph</h2>
+          </div>
+          <span class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--secondary-foreground)]">Click</span>
+        </div>
+        <div class="relative flex min-h-[168px] flex-1 items-center justify-center rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-4">
+          <div id="demo-morph" class="morph-box relative border border-[var(--border)] bg-[var(--card)] shadow-sm"
+               style="width: 108px; height: 36px; border-radius: 9999px;">
+            <button id="demo-morph-trigger" type="button"
+              class="flex h-9 w-full items-center justify-between gap-2 px-3.5 text-xs font-medium text-[var(--foreground)]">
+              <span id="demo-morph-label">Actions</span>
+              <svg id="demo-morph-chev" class="h-3.5 w-3.5 shrink-0 text-[var(--muted-foreground)] transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="flex flex-col gap-0.5 px-1.5 pb-1.5">
+              <button type="button" data-action="Edit" class="morph-item flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-[var(--foreground)] hover:bg-[var(--secondary)]" style="transition-delay:40ms">
+                <svg class="h-3.5 w-3.5 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                <span>Edit</span>
+              </button>
+              <button type="button" data-action="Duplicate" class="morph-item flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-[var(--foreground)] hover:bg-[var(--secondary)]" style="transition-delay:85ms">
+                <svg class="h-3.5 w-3.5 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Duplicate</span>
+              </button>
+              <button type="button" data-action="Archive" class="morph-item flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-[var(--error)] hover:bg-[var(--secondary)]" style="transition-delay:130ms">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="5" rx="2"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg>
+                <span>Archive</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <p class="truncate text-xs text-[var(--muted-foreground)]">Pill morphs into card with staggered items</p>
+          <button type="button" class="copy-prompt-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)]" data-id="16">
+            <span>Copy prompt</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 17 · Toast Open / Close -->
+      <article class="showcase-card flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4" data-cats="click feedback">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">17</span>
+            <h2 class="truncate text-sm font-semibold text-[var(--foreground)]">Toast Open / Close</h2>
+          </div>
+          <span class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--secondary-foreground)]">Click</span>
+        </div>
+        <div class="relative flex min-h-[168px] flex-1 flex-col items-center justify-start overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-4">
+          <button id="demo-toast-btn" type="button"
+            class="rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-medium text-[var(--primary-foreground)] transition hover:opacity-90 active:scale-95">
+            Show Toast
+          </button>
+          <div id="demo-toast-stack" class="pointer-events-none absolute inset-x-0 bottom-0 h-28"></div>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <p class="truncate text-xs text-[var(--muted-foreground)]">Depth-scaled toast stack with blur entrance</p>
+          <button type="button" class="copy-prompt-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)]" data-id="17">
+            <span>Copy prompt</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 18 · Like Button -->
+      <article class="showcase-card flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4" data-cats="click feedback">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">18</span>
+            <h2 class="truncate text-sm font-semibold text-[var(--foreground)]">Like Button</h2>
+          </div>
+          <span class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--secondary-foreground)]">Click</span>
+        </div>
+        <div class="relative flex min-h-[168px] flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-4">
+          <button id="demo-like-btn" type="button"
+            class="group relative inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--card)] px-4 py-2 text-xs font-semibold text-[var(--foreground)] shadow-sm transition active:scale-95">
+            <span class="relative flex h-5 w-5 items-center justify-center">
+              <span id="demo-like-ring" class="pointer-events-none absolute inset-0 rounded-full border-2 border-[var(--error)] opacity-0"></span>
+              <span id="demo-like-dots" class="pointer-events-none absolute inset-0"></span>
+              <svg id="demo-like-heart" class="relative h-5 w-5 text-[var(--muted-foreground)] transition-colors duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+              </svg>
+            </span>
+            <span id="demo-like-count" class="inline-flex font-mono tabular-nums"></span>
+          </button>
+          <span class="text-xs text-[var(--muted-foreground)]">Spring fill, burst dots &amp; rolling count</span>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <p class="truncate text-xs text-[var(--muted-foreground)]">Squish, ring pop, 8 dots &amp; count roll</p>
+          <button type="button" class="copy-prompt-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)]" data-id="18">
+            <span>Copy prompt</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 19 · Learn More Hover -->
+      <article class="showcase-card flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4" data-cats="hover">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">19</span>
+            <h2 class="truncate text-sm font-semibold text-[var(--foreground)]">Learn More Hover</h2>
+          </div>
+          <span class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--secondary-foreground)]">Hover</span>
+        </div>
+        <div class="relative flex min-h-[168px] flex-1 flex-col items-center justify-center gap-2.5 rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-4">
+          <button type="button"
+            class="learn-btn inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--card)] px-5 py-2.5 text-xs font-semibold text-[var(--foreground)] shadow-sm hover:border-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] active:scale-95">
+            <span class="learn-label">Learn more</span>
+            <span class="relative flex h-4 w-4 items-center justify-center overflow-hidden">
+              <svg class="learn-arrow-a absolute h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              <svg class="learn-arrow-b absolute h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </span>
+          </button>
+          <span class="text-xs text-[var(--muted-foreground)]">Hover for conveyor arrow swap</span>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <p class="truncate text-xs text-[var(--muted-foreground)]">Fluid fill shift &amp; double-arrow conveyor</p>
+          <button type="button" class="copy-prompt-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)]" data-id="19">
+            <span>Copy prompt</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 20 · Checkbox Check -->
+      <article class="showcase-card flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4" data-cats="click feedback">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">20</span>
+            <h2 class="truncate text-sm font-semibold text-[var(--foreground)]">Checkbox Check</h2>
+          </div>
+          <span class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-0.5 text-xs text-[var(--secondary-foreground)]">Click</span>
+        </div>
+        <div class="relative flex min-h-[168px] flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-4">
+          <button id="demo-cb-row" type="button" role="checkbox" aria-checked="false"
+            class="cb-row group flex w-full max-w-[230px] items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3.5 py-3 text-left shadow-sm transition hover:border-[var(--primary)]">
+            <span class="relative flex h-5 w-5 shrink-0 items-center justify-center">
+              <span class="cb-spark pointer-events-none absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full bg-[var(--primary)]" style="--ang:0deg"></span>
+              <span class="cb-spark pointer-events-none absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full bg-[var(--chart-2)]" style="--ang:60deg"></span>
+              <span class="cb-spark pointer-events-none absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full bg-[var(--chart-3)]" style="--ang:120deg"></span>
+              <span class="cb-spark pointer-events-none absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full bg-[var(--primary)]" style="--ang:180deg"></span>
+              <span class="cb-spark pointer-events-none absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full bg-[var(--chart-4)]" style="--ang:240deg"></span>
+              <span class="cb-spark pointer-events-none absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full bg-[var(--chart-5)]" style="--ang:300deg"></span>
+              <span class="cb-box flex h-5 w-5 items-center justify-center rounded-md border-2 border-[var(--border)] bg-[var(--card)] text-[var(--primary-foreground)]">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path class="cb-check" d="M5 13l4 4L19 7" />
+                </svg>
+              </span>
+            </span>
+            <span class="cb-strike text-xs font-medium text-[var(--foreground)] transition-colors duration-200">Ship high-craft UI</span>
+          </button>
+          <span class="text-xs text-[var(--muted-foreground)]">Click to draw check &amp; strikethrough</span>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <p class="truncate text-xs text-[var(--muted-foreground)]">Bounce fill, stroke check, sparks &amp; strike</p>
+          <button type="button" class="copy-prompt-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--secondary)]" data-id="20">
+            <span>Copy prompt</span>
+          </button>
+        </div>
+      </article>
+    </main>
+
+    <!-- Footer status note -->
+    <footer class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-4 text-xs text-[var(--muted-foreground)]">
+      <span>Tip: Press <kbd class="rounded border border-[var(--border)] bg-[var(--card)] px-1.5 py-0.5 font-mono text-[var(--foreground)]">Replay All</kbd> above to fire every transition together.</span>
+      <span id="global-toast" class="opacity-0 transition-opacity duration-200 text-[var(--success)] font-medium">Copied to clipboard</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const PROMPTS = {
+        1: "Add a 3D tilt hover effect using CSS perspective(900px), pointer-tracked rotateX/rotateY, elevated inner elements with translateZ, a cursor-following radial specular glare overlay, and a smooth spring reset on mouseleave.",
+        2: "Animate numeric updates with a number pop-in effect: split each digit into a vertical clipped rolling reel that slides with spring overshoot cubic-bezier(0.34, 1.56, 0.64, 1), subtle mid-flight blur, and a brief scale pop.",
+        3: "Add a text state swap on the action button (e.g. Deploy -> Deploying -> Deployed) with smoothly animated container width, vertical slide + blur(4px) crossfade for the label, and an inline spinner-to-check icon transition.",
+        4: "Trigger a celebratory confetti burst on click using a lightweight canvas particle system with gravity, air drag, tumbling rotation, and tactile spring press feedback on the button.",
+        5: "Build a gooey plus reveal FAB using an SVG feGaussianBlur + feColorMatrix metaball filter on the button background circles while keeping icons crisp on an unblurred overlay layer; rotate '+' to 'x' and fan satellites out with spring overshoot.",
+        6: "Implement an icon swap transition where the outgoing icon scales down, rotates, and blurs out while the incoming icon springs in from the opposite rotation with blur(4px) -> 0.",
+        7: "Animate the success check with a spring-bounced circle container, an expanding concentric ripple ring, and an SVG checkmark drawn smoothly via stroke-dashoffset.",
+        8: "Add an avatar group hover interaction: overlapping avatars fan apart smoothly on group hover, while the hovered avatar lifts upward (translateY(-8px) scale(1.12)) and reveals a spring-animated name tooltip.",
+        9: "Build a card stack hover interaction where 3 layered rotated cards fan open into a wide arc on hover with spring easing, and clicking cycles the front card smoothly to the back.",
+        10: "Add an error state shake to invalid form submissions: trigger a damped horizontal shake keyframes animation, flash the input border in the error color, and slide/unblur a helper message beneath the field.",
+        11: "Implement input clear with dissolve: when clicking the clear button, render the current text as staggered character spans that drift upward, blur out (blur(6px)), and fade away as the input empties.",
+        12: "Add a skeleton loader and reveal transition with a diagonal shimmer sweep that smoothly crossfades into the real content using staggered upward rise and blur-to-sharp entrance.",
+        13: "Animate headlines with a masked text reveal: clip each word inside an overflow-hidden span and slide them up sequentially from translateY(115%) with blur dissipation and expo-out easing.",
+        14: "Apply shimmer text to active AI/loading labels using a smooth animated linear-gradient clipped via background-clip: text that glides across muted-to-bright contrast.",
+        15: "Use an organic shimmer surface behind loading cards: softly drifting multi-orb radial gradients moving at non-repeating phases to create a calm, living ambient glow.",
+        16: "Implement a dropdown menu morph where the trigger pill smoothly animates its width, height, and border-radius into the open menu card while menu items stagger in with subtle blur.",
+        17: "Add toast open and close transitions with a depth-scaled stack (like Sonner): new toasts spring up with blur-to-sharp fade, and dismissed toasts shrink/slide out as remaining toasts smoothly restack.",
+        18: "Craft a tactile like button with press squish, spring overshoot heart fill, an expanding burst ring, 8 radiating micro-dots, and a rolling numeric counter.",
+        19: "Add a learn more hover effect on the CTA pill with a fluid color/border transition and a seamless conveyor arrow swap where one arrow glides out right as a second enters from the left.",
+        20: "Build a satisfying checkbox check transition: spring-bounce and fill the box, draw the SVG checkmark via stroke-dashoffset, pop subtle corner sparks, and animate a left-to-right strikethrough across the label."
+      };
+
+      function getCssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      // Flash footer status
+      const globalToast = document.getElementById("global-toast");
+      let globalToastTimer = null;
+      function flashStatus(msg) {
+        globalToast.textContent = msg;
+        globalToast.classList.remove("opacity-0");
+        clearTimeout(globalToastTimer);
+        globalToastTimer = setTimeout(() => globalToast.classList.add("opacity-0"), 1800);
+      }
+
+      async function copyText(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (_) {}
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (_) {}
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      // Copy prompt buttons
+      document.querySelectorAll(".copy-prompt-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-id");
+          const ok = await copyText(PROMPTS[id] || "");
+          const label = btn.querySelector("span");
+          if (label) {
+            label.textContent = ok ? "Copied!" : "Copy failed";
+            btn.classList.add("text-[var(--success)]", "border-[var(--success)]");
+            setTimeout(() => {
+              label.textContent = "Copy prompt";
+              btn.classList.remove("text-[var(--success)]", "border-[var(--success)]");
+            }, 1400);
+          }
+          if (ok) flashStatus("Prompt #" + id + " copied to clipboard");
+        });
+      });
+
+      document.getElementById("copy-all-btn").addEventListener("click", async () => {
+        const lines = Object.keys(PROMPTS)
+          .sort((a, b) => Number(a) - Number(b))
+          .map((k) => k + ". " + PROMPTS[k])
+          .join("\n\n");
+        const ok = await copyText(lines);
+        if (ok) flashStatus("All 20 prompts copied to clipboard");
+      });
+
+      // Category filtering
+      const filterPills = document.querySelectorAll(".filter-pill");
+      const cards = document.querySelectorAll("#grid article");
+      filterPills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          const filter = pill.getAttribute("data-filter");
+          filterPills.forEach((p) => {
+            const active = p === pill;
+            p.classList.toggle("bg-[var(--primary)]", active);
+            p.classList.toggle("text-[var(--primary-foreground)]", active);
+            p.classList.toggle("border-[var(--primary)]", active);
+            p.classList.toggle("bg-[var(--card)]", !active);
+            p.classList.toggle("text-[var(--muted-foreground)]", !active);
+            p.classList.toggle("border-[var(--border)]", !active);
+          });
+          cards.forEach((card) => {
+            const cats = (card.getAttribute("data-cats") || "").split(/\s+/);
+            const show = filter === "all" || cats.includes(filter);
+            card.classList.toggle("hidden", !show);
+          });
+        });
+      });
+
+      /* --------------------------------------------------------
+         01 · 3D Tilt
+      -------------------------------------------------------- */
+      const tiltCard = document.getElementById("demo-tilt-card");
+      tiltCard.addEventListener("pointermove", (e) => {
+        const rect = tiltCard.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        const rotY = (px - 0.5) * 26;
+        const rotX = (0.5 - py) * 24;
+        tiltCard.classList.add("is-tilting");
+        tiltCard.style.setProperty("--gx", (px * 100).toFixed(1) + "%");
+        tiltCard.style.setProperty("--gy", (py * 100).toFixed(1) + "%");
+        tiltCard.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(1.03)`;
+      });
+      tiltCard.addEventListener("pointerleave", () => {
+        tiltCard.classList.remove("is-tilting");
+        tiltCard.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
+      });
+
+      /* --------------------------------------------------------
+         02 · Number Pop-In (Slot Reels)
+      -------------------------------------------------------- */
+      const numDigitsEl = document.getElementById("demo-number-digits");
+      const numWrapEl = document.getElementById("demo-number-wrap");
+      let currentNumber = 1284;
+
+      function renderNumberReels(container, value, formatComma) {
+        const str = formatComma ? value.toLocaleString("en-US") : String(value);
+        const chars = str.split("");
+        // Rebuild only if length or comma positions changed
+        const existing = container.dataset.pattern || "";
+        const pattern = chars.map((c) => (/\d/.test(c) ? "d" : c)).join("");
+        if (existing !== pattern) {
+          container.innerHTML = "";
+          container.dataset.pattern = pattern;
+          chars.forEach((ch) => {
+            if (/\d/.test(ch)) {
+              const win = document.createElement("span");
+              win.className = "digit-window";
+              const reel = document.createElement("span");
+              reel.className = "digit-reel";
+              for (let i = 0; i <= 9; i++) {
+                const s = document.createElement("span");
+                s.textContent = String(i);
+                reel.appendChild(s);
+              }
+              win.appendChild(reel);
+              container.appendChild(win);
+            } else {
+              const sep = document.createElement("span");
+              sep.textContent = ch;
+              sep.className = "px-[0.04em]";
+              container.appendChild(sep);
+            }
+          });
+        }
+        const reels = container.querySelectorAll(".digit-reel");
+        const digits = chars.filter((c) => /\d/.test(c));
+        reels.forEach((reel, idx) => {
+          const d = Number(digits[idx] || 0);
+          reel.classList.add("is-moving");
+          reel.style.transitionDelay = (idx * 35) + "ms";
+          requestAnimationFrame(() => {
+            reel.style.transform = `translateY(${-d * 1.25}em)`;
+          });
+          setTimeout(() => reel.classList.remove("is-moving"), 520 + idx * 35);
+        });
+      }
+
+      renderNumberReels(numDigitsEl, currentNumber, true);
+
+      function updateNumber(nextVal) {
+        currentNumber = Math.max(100, Math.min(9999, nextVal));
+        renderNumberReels(numDigitsEl, currentNumber, true);
+        numWrapEl.classList.remove("num-pop-anim");
+        void numWrapEl.offsetWidth;
+        numWrapEl.classList.add("num-pop-anim");
+      }
+
+      document.getElementById("demo-number-inc").addEventListener("click", () => {
+        updateNumber(currentNumber + 148 > 9999 ? 1284 : currentNumber + 148);
+      });
+      document.getElementById("demo-number-rand").addEventListener("click", () => {
+        updateNumber(1000 + Math.floor(Math.random() * 8800));
+      });
+
+      /* --------------------------------------------------------
+         03 · Text State Swaps
+      -------------------------------------------------------- */
+      const swapBtn = document.getElementById("demo-swap-btn");
+      const swapInner = document.getElementById("demo-swap-inner");
+      const swapStates = [
+        {
+          text: "Deploy",
+          bg: "var(--primary)",
+          fg: "var(--primary-foreground)",
+          icon: `<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`
+        },
+        {
+          text: "Deploying…",
+          bg: "var(--secondary)",
+          fg: "var(--secondary-foreground)",
+          icon: `<svg class="spin-icon h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`
+        },
+        {
+          text: "Deployed",
+          bg: "var(--success)",
+          fg: "var(--primary-foreground)",
+          icon: `<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`
+        }
+      ];
+      let swapIdx = 0;
+      let swapAutoTimer = null;
+
+      function applySwapState(idx, animate) {
+        const st = swapStates[idx];
+        const prevW = swapBtn.getBoundingClientRect().width;
+        swapBtn.style.backgroundColor = st.bg;
+        swapBtn.style.color = st.fg;
+        swapInner.innerHTML = st.icon + `<span>${st.text}</span>`;
+        if (animate) {
+          swapInner.classList.remove("swap-text-enter");
+          void swapInner.offsetWidth;
+          swapInner.classList.add("swap-text-enter");
+        }
+        swapBtn.style.width = "auto";
+        const nextW = Math.ceil(swapBtn.getBoundingClientRect().width);
+        if (animate && prevW > 0) {
+          swapBtn.style.width = prevW + "px";
+          void swapBtn.offsetWidth;
+          swapBtn.style.width = nextW + "px";
+        } else {
+          swapBtn.style.width = nextW + "px";
+        }
+      }
+      applySwapState(0, false);
+
+      function cycleSwap() {
+        clearTimeout(swapAutoTimer);
+        swapIdx = (swapIdx + 1) % swapStates.length;
+        applySwapState(swapIdx, true);
+        if (swapIdx === 1) {
+          swapAutoTimer = setTimeout(() => {
+            swapIdx = 2;
+            applySwapState(swapIdx, true);
+          }, 1100);
+        }
+      }
+      swapBtn.addEventListener("click", cycleSwap);
+
+      /* --------------------------------------------------------
+         04 · Confetti Burst (Canvas)
+      -------------------------------------------------------- */
+      const confStage = document.getElementById("demo-confetti-stage");
+      const confCanvas = document.getElementById("demo-confetti-canvas");
+      const confCtx = confCanvas.getContext("2d");
+      let confParticles = [];
+      let confRaf = null;
+
+      function resizeConfetti() {
+        const dpr = window.devicePixelRatio || 1;
+        const r = confStage.getBoundingClientRect();
+        confCanvas.width = Math.max(1, Math.floor(r.width * dpr));
+        confCanvas.height = Math.max(1, Math.floor(r.height * dpr));
+        confCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function getPalette() {
+        const vars = ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5", "--primary", "--success"];
+        const colors = vars.map((v) => getCssVar(v)).filter(Boolean);
+        return colors.length ? colors : ["#6366f1", "#10b981", "#f59e0b", "#ec4899"];
+      }
+
+      function fireConfetti() {
+        resizeConfetti();
+        const r = confStage.getBoundingClientRect();
+        const cx = r.width / 2;
+        const cy = r.height / 2;
+        const palette = getPalette();
+        for (let i = 0; i < 42; i++) {
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.45;
+          const speed = 2.8 + Math.random() * 4.8;
+          confParticles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.2,
+            w: 5 + Math.random() * 4,
+            h: 3 + Math.random() * 4,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.28,
+            tilt: Math.random() * Math.PI,
+            color: palette[i % palette.length],
+            life: 1
+          });
+        }
+        if (!confRaf) tickConfetti();
+      }
+
+      function tickConfetti() {
+        const r = confStage.getBoundingClientRect();
+        confCtx.clearRect(0, 0, r.width, r.height);
+        confParticles.forEach((p) => {
+          p.vy += 0.16;
+          p.vx *= 0.982;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          p.tilt += 0.12;
+          p.life -= 0.014;
+          confCtx.save();
+          confCtx.globalAlpha = Math.max(0, p.life);
+          confCtx.translate(p.x, p.y);
+          confCtx.rotate(p.rot);
+          confCtx.fillStyle = p.color;
+          confCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.tilt)) + 1);
+          confCtx.restore();
+        });
+        confParticles = confParticles.filter((p) => p.life > 0 && p.y < r.height + 20);
+        if (confParticles.length > 0) {
+          confRaf = requestAnimationFrame(tickConfetti);
+        } else {
+          confRaf = null;
+          confCtx.clearRect(0, 0, r.width, r.height);
+        }
+      }
+      document.getElementById("demo-confetti-btn").addEventListener("click", fireConfetti);
+
+      /* --------------------------------------------------------
+         05 · Gooey Plus Reveal
+      -------------------------------------------------------- */
+      const gooeyWrap = document.getElementById("demo-gooey");
+      document.getElementById("demo-gooey-toggle").addEventListener("click", () => {
+        gooeyWrap.classList.toggle("gooey-open");
+      });
+
+      /* --------------------------------------------------------
+         06 · Icon Swap
+      -------------------------------------------------------- */
+      const iconCopyBtn = document.getElementById("demo-icon-copy");
+      const iconThemeBtn = document.getElementById("demo-icon-theme");
+      iconCopyBtn.addEventListener("click", () => iconCopyBtn.classList.toggle("is-swapped"));
+      iconThemeBtn.addEventListener("click", () => iconThemeBtn.classList.toggle("is-swapped"));
+
+      /* --------------------------------------------------------
+         07 · Success Check
+      -------------------------------------------------------- */
+      const successWrap = document.getElementById("demo-success-wrap");
+      function playSuccessCheck() {
+        successWrap.classList.remove("is-success");
+        void successWrap.offsetWidth;
+        successWrap.classList.add("is-success");
+      }
+      document.getElementById("demo-success-btn").addEventListener("click", playSuccessCheck);
+      setTimeout(playSuccessCheck, 350);
+
+      /* --------------------------------------------------------
+         09 · Card Stack Hover + Cycle
+      -------------------------------------------------------- */
+      const stackArena = document.getElementById("demo-stack");
+      const stackCards = Array.from(stackArena.querySelectorAll(".stack-card"));
+      function cycleStack() {
+        stackCards.forEach((c) => {
+          const cur = Number(c.getAttribute("data-pos"));
+          c.setAttribute("data-pos", String((cur + 2) % 3));
+        });
+      }
+      stackArena.addEventListener("click", cycleStack);
+
+      /* --------------------------------------------------------
+         10 · Error State Shake
+      -------------------------------------------------------- */
+      const errRow = document.getElementById("demo-error-row");
+      const errInput = document.getElementById("demo-error-input");
+      const errMsg = document.getElementById("demo-error-msg");
+      function triggerErrorShake() {
+        errRow.classList.remove("shake-now");
+        void errRow.offsetWidth;
+        errRow.classList.add("shake-now");
+        errInput.style.borderColor = "var(--error)";
+        errInput.style.boxShadow = "0 0 0 3px color-mix(in srgb, var(--error) 20%, transparent)";
+        errMsg.classList.remove("opacity-0", "-translate-y-1", "blur-[3px]");
+        errMsg.classList.add("opacity-100", "translate-y-0", "blur-0");
+      }
+      document.getElementById("demo-error-btn").addEventListener("click", triggerErrorShake);
+      errInput.addEventListener("input", () => {
+        errInput.style.borderColor = "";
+        errInput.style.boxShadow = "";
+        errMsg.classList.add("opacity-0", "-translate-y-1", "blur-[3px]");
+        errMsg.classList.remove("opacity-100", "translate-y-0", "blur-0");
+      });
+
+      /* --------------------------------------------------------
+         11 · Input Clear with Dissolve
+      -------------------------------------------------------- */
+      const disInput = document.getElementById("demo-dissolve-input");
+      const disOverlay = document.getElementById("demo-dissolve-overlay");
+      function runDissolveClear() {
+        const val = disInput.value;
+        if (!val) {
+          disInput.value = "High-craft motion UI";
+          return;
+        }
+        disOverlay.innerHTML = "";
+        val.split("").forEach((ch, idx) => {
+          const sp = document.createElement("span");
+          sp.className = "dissolve-char";
+          sp.textContent = ch;
+          sp.style.animationDelay = (idx * 16) + "ms";
+          sp.style.setProperty("--rot", (Math.random() * 14 - 7).toFixed(1) + "deg");
+          disOverlay.appendChild(sp);
+        });
+        disInput.value = "";
+        setTimeout(() => { disOverlay.innerHTML = ""; }, 480 + val.length * 16);
+      }
+      document.getElementById("demo-dissolve-clear").addEventListener("click", runDissolveClear);
+      document.getElementById("demo-dissolve-refill").addEventListener("click", () => {
+        disOverlay.innerHTML = "";
+        disInput.value = "High-craft motion UI";
+      });
+
+      /* --------------------------------------------------------
+         12 · Skeleton Loader & Reveal
+      -------------------------------------------------------- */
+      const skelLayer = document.getElementById("demo-skel-layer");
+      const skelReal = document.getElementById("demo-skel-real");
+      const skelItems = skelReal.querySelectorAll(".skel-real-item");
+      let skelTimer = null;
+
+      function playSkeletonReveal() {
+        clearTimeout(skelTimer);
+        skelLayer.style.opacity = "1";
+        skelReal.style.opacity = "0";
+        skelItems.forEach((el) => {
+          el.classList.add("translate-y-2", "blur-[4px]");
+          el.style.opacity = "0";
+        });
+        skelTimer = setTimeout(() => {
+          skelLayer.style.opacity = "0";
+          skelReal.style.opacity = "1";
+          skelItems.forEach((el) => {
+            el.classList.remove("translate-y-2", "blur-[4px]");
+            el.style.opacity = "1";
+          });
+        }, 950);
+      }
+      document.getElementById("demo-skel-btn").addEventListener("click", playSkeletonReveal);
+      playSkeletonReveal();
+
+      /* --------------------------------------------------------
+         13 · Text Reveal
+      -------------------------------------------------------- */
+      const revealTextEl = document.getElementById("demo-reveal-text");
+      const revealPhrase = "Details make the product feel alive.";
+      revealPhrase.split(" ").forEach((word, i) => {
+        const mask = document.createElement("span");
+        mask.className = "reveal-mask mr-[0.26em]";
+        const inner = document.createElement("span");
+        inner.className = "reveal-word";
+        inner.style.transitionDelay = (i * 55) + "ms";
+        inner.textContent = word;
+        mask.appendChild(inner);
+        revealTextEl.appendChild(mask);
+      });
+      function playTextReveal() {
+        revealTextEl.classList.remove("reveal-active");
+        void revealTextEl.offsetWidth;
+        requestAnimationFrame(() => revealTextEl.classList.add("reveal-active"));
+      }
+      document.getElementById("demo-reveal-btn").addEventListener("click", playTextReveal);
+
+      /* --------------------------------------------------------
+         15 · Organic Shimmer (Canvas Mesh)
+      -------------------------------------------------------- */
+      const orgWrap = document.getElementById("demo-organic-wrap");
+      const orgCanvas = document.getElementById("demo-organic-canvas");
+      const orgCtx = orgCanvas.getContext("2d");
+      let orgColors = [];
+      let orgSeed = 0;
+      let orgPulse = 0;
+
+      function refreshOrgColors() {
+        const raw = ["--chart-1", "--chart-2", "--chart-3", "--primary"]
+          .map((v) => getCssVar(v))
+          .filter(Boolean);
+        orgColors = raw.length ? raw : ["#6366f1", "#10b981", "#ec4899", "#3b82f6"];
+      }
+      function resizeOrganic() {
+        const dpr = window.devicePixelRatio || 1;
+        const r = orgWrap.getBoundingClientRect();
+        orgCanvas.width = Math.max(1, Math.floor(r.width * dpr));
+        orgCanvas.height = Math.max(1, Math.floor(r.height * dpr));
+        orgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      refreshOrgColors();
+      resizeOrganic();
+
+      let orgTime = 0;
+      function drawOrganic() {
+        const r = orgWrap.getBoundingClientRect();
+        const w = r.width;
+        const h = r.height;
+        if (w <= 0 || h <= 0) {
+          requestAnimationFrame(drawOrganic);
+          return;
+        }
+        orgTime += 0.014;
+        if (orgPulse > 0) orgPulse = Math.max(0, orgPulse - 0.025);
+        orgCtx.clearRect(0, 0, w, h);
+
+        const orbs = [
+          { px: 0.25 + 0.28 * Math.sin(orgTime * 0.9 + orgSeed), py: 0.35 + 0.3 * Math.cos(orgTime * 1.15), rad: 0.72 },
+          { px: 0.75 + 0.22 * Math.cos(orgTime * 0.75 + orgSeed * 1.4), py: 0.65 + 0.28 * Math.sin(orgTime * 1.05), rad: 0.68 },
+          { px: 0.5 + 0.32 * Math.sin(orgTime * 0.6 + 2.1 + orgSeed), py: 0.5 + 0.3 * Math.cos(orgTime * 0.8 + 1.2), rad: 0.64 },
+          { px: 0.4 + 0.25 * Math.cos(orgTime * 1.2), py: 0.25 + 0.35 * Math.sin(orgTime * 0.7 + orgSeed), rad: 0.58 }
+        ];
+
+        orgCtx.globalAlpha = 0.28 + orgPulse * 0.24;
+        orbs.forEach((o, i) => {
+          const x = o.px * w;
+          const y = o.py * h;
+          const rad = Math.max(w, h) * o.rad * (1 + orgPulse * 0.18);
+          const g = orgCtx.createRadialGradient(x, y, 0, x, y, rad);
+          g.addColorStop(0, orgColors[i % orgColors.length]);
+          g.addColorStop(1, "transparent");
+          orgCtx.fillStyle = g;
+          orgCtx.fillRect(0, 0, w, h);
+        });
+        orgCtx.globalAlpha = 1;
+        requestAnimationFrame(drawOrganic);
+      }
+      orgWrap.addEventListener("click", () => {
+        orgSeed += 1.7;
+        orgPulse = 1;
+      });
+      window.addEventListener("themechange", () => {
+        refreshOrgColors();
+      });
+      if (window.matchMedia) {
+        const mq = window.matchMedia("(prefers-color-scheme: dark)");
+        const notifyTheme = () => window.dispatchEvent(new Event("themechange"));
+        if (mq.addEventListener) mq.addEventListener("change", notifyTheme);
+        else if (mq.addListener) mq.addListener(notifyTheme);
+      }
+      window.addEventListener("resize", () => {
+        resizeOrganic();
+        resizeConfetti();
+      });
+      requestAnimationFrame(drawOrganic);
+
+      /* --------------------------------------------------------
+         16 · Dropdown Menu Morph
+      -------------------------------------------------------- */
+      const morphBox = document.getElementById("demo-morph");
+      const morphTrigger = document.getElementById("demo-morph-trigger");
+      const morphLabel = document.getElementById("demo-morph-label");
+      const morphChev = document.getElementById("demo-morph-chev");
+      let morphOpen = false;
+
+      function setMorph(open) {
+        morphOpen = open;
+        morphBox.classList.toggle("morph-open", open);
+        morphBox.style.width = open ? "172px" : "108px";
+        morphBox.style.height = open ? "142px" : "36px";
+        morphBox.style.borderRadius = open ? "14px" : "9999px";
+        morphChev.style.transform = open ? "rotate(180deg)" : "rotate(0deg)";
+      }
+      morphTrigger.addEventListener("click", () => setMorph(!morphOpen));
+      morphBox.querySelectorAll(".morph-item").forEach((item) => {
+        item.addEventListener("click", () => {
+          const act = item.getAttribute("data-action");
+          morphLabel.textContent = act;
+          setMorph(false);
+          setTimeout(() => { morphLabel.textContent = "Actions"; }, 1200);
+        });
+      });
+
+      /* --------------------------------------------------------
+         17 · Toast Open / Close
+      -------------------------------------------------------- */
+      const toastStack = document.getElementById("demo-toast-stack");
+      const toastMessages = [
+        "Saved to library",
+        "Animation tokens synced",
+        "Preview link copied"
+      ];
+      let toastCounter = 0;
+      let activeToasts = [];
+
+      function layoutToasts() {
+        activeToasts.forEach((entry, idxFromOldest) => {
+          const depth = activeToasts.length - 1 - idxFromOldest;
+          const y = -depth * 10;
+          const sc = 1 - depth * 0.06;
+          entry.el.style.zIndex = String(10 + idxFromOldest);
+          entry.el.style.opacity = depth > 2 ? "0" : "1";
+          entry.el.style.filter = "blur(0px)";
+          entry.el.style.transform = `translateY(${y}px) scale(${sc})`;
+        });
+      }
+
+      function dismissToast(entry) {
+        clearTimeout(entry.timer);
+        const idx = activeToasts.indexOf(entry);
+        if (idx === -1) return;
+        activeToasts.splice(idx, 1);
+        entry.el.style.opacity = "0";
+        entry.el.style.filter = "blur(4px)";
+        entry.el.style.transform = "translateY(18px) scale(0.92)";
+        setTimeout(() => entry.el.remove(), 300);
+        layoutToasts();
+      }
+
+      function spawnToast() {
+        if (activeToasts.length >= 3) {
+          dismissToast(activeToasts[0]);
+        }
+        const msg = toastMessages[toastCounter++ % toastMessages.length];
+        const el = document.createElement("div");
+        el.className = "toast-card pointer-events-auto flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 shadow-md";
+        el.style.opacity = "0";
+        el.style.filter = "blur(4px)";
+        el.style.transform = "translateY(24px) scale(0.9)";
+        el.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="h-2 w-2 shrink-0 rounded-full bg-[var(--success)]"></span>
+            <span class="truncate text-xs font-medium text-[var(--foreground)]">${msg}</span>
+          </div>
+          <button type="button" aria-label="Dismiss toast" class="shrink-0 text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        `;
+        const entry = { el, timer: null };
+        el.querySelector("button").addEventListener("click", () => dismissToast(entry));
+        toastStack.appendChild(el);
+        activeToasts.push(entry);
+        requestAnimationFrame(() => requestAnimationFrame(layoutToasts));
+        entry.timer = setTimeout(() => dismissToast(entry), 4000);
+      }
+      document.getElementById("demo-toast-btn").addEventListener("click", spawnToast);
+
+      /* --------------------------------------------------------
+         18 · Like Button
+      -------------------------------------------------------- */
+      const likeBtn = document.getElementById("demo-like-btn");
+      const likeHeart = document.getElementById("demo-like-heart");
+      const likeRing = document.getElementById("demo-like-ring");
+      const likeDots = document.getElementById("demo-like-dots");
+      const likeCountEl = document.getElementById("demo-like-count");
+      let liked = false;
+      let likeCount = 41;
+      renderNumberReels(likeCountEl, likeCount, false);
+
+      function toggleLike() {
+        liked = !liked;
+        likeCount = liked ? 42 : 41;
+        renderNumberReels(likeCountEl, likeCount, false);
+        likeHeart.setAttribute("fill", liked ? "currentColor" : "none");
+        likeHeart.classList.toggle("text-[var(--error)]", liked);
+        likeHeart.classList.toggle("text-[var(--muted-foreground)]", !liked);
+        likeHeart.classList.remove("heart-bounce");
+        void likeHeart.offsetWidth;
+        likeHeart.classList.add("heart-bounce");
+
+        if (liked) {
+          likeRing.classList.remove("like-ring-anim");
+          void likeRing.offsetWidth;
+          likeRing.classList.add("like-ring-anim");
+
+          likeDots.innerHTML = "";
+          const colors = ["var(--error)", "var(--chart-1)", "var(--chart-4)", "var(--chart-5)"];
+          for (let i = 0; i < 8; i++) {
+            const dot = document.createElement("span");
+            dot.className = "like-dot-anim pointer-events-none absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full";
+            dot.style.backgroundColor = colors[i % colors.length];
+            dot.style.setProperty("--ang", (i * 45) + "deg");
+            likeDots.appendChild(dot);
+          }
+        }
+      }
+      likeBtn.addEventListener("click", toggleLike);
+
+      /* --------------------------------------------------------
+         20 · Checkbox Check
+      -------------------------------------------------------- */
+      const cbRow = document.getElementById("demo-cb-row");
+      const cbBox = cbRow.querySelector(".cb-box");
+      cbRow.addEventListener("click", () => {
+        const next = !cbRow.classList.contains("is-checked");
+        cbRow.classList.toggle("is-checked", next);
+        cbRow.setAttribute("aria-checked", String(next));
+        cbBox.style.backgroundColor = next ? "var(--primary)" : "var(--card)";
+        cbBox.style.borderColor = next ? "var(--primary)" : "var(--border)";
+      });
+
+      /* --------------------------------------------------------
+         Replay All
+      -------------------------------------------------------- */
+      document.getElementById("replay-all-btn").addEventListener("click", () => {
+        updateNumber(currentNumber + 148 > 9999 ? 1284 : currentNumber + 148);
+        cycleSwap();
+        fireConfetti();
+        gooeyWrap.classList.add("gooey-open");
+        iconCopyBtn.classList.toggle("is-swapped");
+        iconThemeBtn.classList.toggle("is-swapped");
+        playSuccessCheck();
+        cycleStack();
+        triggerErrorShake();
+        playSkeletonReveal();
+        playTextReveal();
+        orgSeed += 1.5;
+        orgPulse = 1;
+        setMorph(!morphOpen);
+        spawnToast();
+        if (!liked) toggleLike();
+        if (!cbRow.classList.contains("is-checked")) cbRow.click();
+        flashStatus("Replayed all transitions");
+      });
+    })();
+  </script>
+</body>
+</html>
